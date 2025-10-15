@@ -6,16 +6,12 @@
 //
 
 import SwiftUI
-import BackgroundTasks
 
 @main
 struct LiveExampleApp: App {
     var countdownManager = CountdownManager()
     
     init() {
-        // Register background task when app launches
-        countdownManager.registerBackgroundTask()
-        
         // Request notification permissions
         countdownManager.requestNotificationPermission()
     }
@@ -24,14 +20,5 @@ struct LiveExampleApp: App {
         WindowGroup {
             ContentView()
         }
-        .backgroundTask(.appRefresh(CountdownManager.backgroundTaskIdentifier)) {
-            // Handle background task at app level
-            await handleBackgroundRefresh()
-        }
-    }
-    
-    private func handleBackgroundRefresh() async {
-        // This will be called when the background task runs
-        // The actual logic is handled in CountdownManager
     }
 }

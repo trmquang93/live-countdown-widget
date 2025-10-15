@@ -12,7 +12,7 @@ struct ContentView: View {
     @StateObject private var countdownManager = CountdownManager()
     @State private var eventName: String = "Meeting"
     @State private var selectedDuration: TimeInterval = 300 // 5 minutes
-    @State private var timer: Timer?
+    
     @State private var isCountingDown: Bool = false
     
     private let durationOptions: [String: TimeInterval] = [
@@ -112,8 +112,6 @@ struct ContentView: View {
             // Update UI state if countdown finished automatically
             if isCountingDown && countdownManager.activity == nil {
                 isCountingDown = false
-                timer?.invalidate()
-                timer = nil
             }
         }
     }
@@ -121,8 +119,6 @@ struct ContentView: View {
     private func startCountdown() {
         countdownManager.startActivity(eventName: eventName, duration: selectedDuration)
         isCountingDown = true
-        
-        startUITimer()
     }
     
     private func togglePause() {
@@ -134,21 +130,8 @@ struct ContentView: View {
     }
     
     private func stopCountdown() {
-        timer?.invalidate()
-        timer = nil
         countdownManager.stopActivity()
         isCountingDown = false
-    }
-    
-    private func startUITimer() {
-        timer?.invalidate()
-        
-        // Timer just for updating UI every second - nothing else needed
-        // The actual countdown logic and completion handling is in CountdownManager
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
-            // Just refresh the UI - SwiftUI @Published properties will handle updates
-            // The CountdownManager will handle stopping when countdown reaches zero
-        }
     }
 }
 

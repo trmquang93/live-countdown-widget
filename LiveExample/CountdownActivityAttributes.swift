@@ -10,8 +10,8 @@ import Foundation
 
 struct CountdownActivityAttributes: ActivityAttributes, Codable, Hashable {
     public struct ContentState: Codable, Hashable, Equatable {
-        var timeRemaining: TimeInterval
         var isPaused: Bool
+        var endTime: Date?  // Store end time for timer components
     }
     
     let eventName: String

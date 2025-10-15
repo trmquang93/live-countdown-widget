@@ -10,13 +10,12 @@ import SwiftUI
 import ActivityKit
 import Foundation
 
-// Include the CountdownActivityAttributes definition for the widget extension
 struct CountdownActivityAttributes: ActivityAttributes, Codable, Hashable {
     public struct ContentState: Codable, Hashable, Equatable {
-        var timeRemaining: TimeInterval
         var isPaused: Bool
+        var endTime: Date?  // Store end time for timer components
     }
-    
+
     let eventName: String
     let totalTime: TimeInterval
     let startTime: Date
@@ -28,7 +27,7 @@ struct CountdownWidget: Widget {
             // Lock Screen presentation
             CountdownLockScreenView(
                 eventName: context.attributes.eventName,
-                timeRemaining: context.state.timeRemaining,
+                endTime: context.state.endTime,
                 totalTime: context.attributes.totalTime,
                 isPaused: context.state.isPaused,
                 isStale: context.isStale
@@ -53,10 +52,22 @@ struct CountdownWidget: Widget {
                 
                 DynamicIslandExpandedRegion(.trailing) {
                     VStack(alignment: .trailing) {
-                        Text(formatTime(context.state.timeRemaining))
-                            .font(.title2)
-                            .fontWeight(.bold)
-                            .foregroundColor(context.state.isPaused ? .orange : .primary)
+                        if let endTime = context.state.endTime, !context.state.isPaused {
+                            Text(endTime, style: .timer)
+                                .font(.title2)
+                                .fontWeight(.bold)
+                                .foregroundColor(.primary)
+                        } else if let endTime = context.state.endTime {
+                            Text(formatTime(endTime.timeIntervalSinceNow))
+                                .font(.title2)
+                                .fontWeight(.bold)
+                                .foregroundColor(.orange)
+                        } else {
+                            Text("--:--")
+                                .font(.title2)
+                                .fontWeight(.bold)
+                                .foregroundColor(.secondary)
+                        }
                         
                         if context.state.isPaused {
                             Text("Paused")
@@ -67,13 +78,17 @@ struct CountdownWidget: Widget {
                 }
                 
                 DynamicIslandExpandedRegion(.bottom) {
-                    // Progress bar
-                    let progress = 1.0 - (context.state.timeRemaining / context.attributes.totalTime)
-                    
+                    // Progress bar with timer interval for auto-updating
                     VStack(spacing: 8) {
-                        ProgressView(value: progress)
-                            .progressViewStyle(LinearProgressViewStyle())
-                            .tint(context.state.timeRemaining < 60 ? .red : .primary)
+                        if let endTime = context.state.endTime {
+                            ProgressView(timerInterval: context.attributes.startTime...endTime, countsDown: true)
+                                .progressViewStyle(LinearProgressViewStyle())
+                                .tint(endTime.timeIntervalSinceNow < 60 ? .red : .primary)
+                        } else {
+                            ProgressView(value: 0.0)
+                                .progressViewStyle(LinearProgressViewStyle())
+                                .tint(.secondary)
+                        }
                         
                         HStack {
                             Text("Started: \(formatTime(context.attributes.startTime))")
@@ -82,7 +97,7 @@ struct CountdownWidget: Widget {
                             
                             Spacer()
                             
-                            if context.state.timeRemaining < 60 {
+                            if let endTime = context.state.endTime, endTime.timeIntervalSinceNow < 60 && !context.state.isPaused {
                                 Text("Soon!")
                                     .font(.caption2)
                                     .foregroundColor(.red)
@@ -97,10 +112,22 @@ struct CountdownWidget: Widget {
                     .foregroundColor(context.state.isPaused ? .orange : .primary)
             } compactTrailing: {
                 // Compact trailing presentation
-                Text(formatTime(context.state.timeRemaining))
-                    .font(.caption2)
-                    .fontWeight(.semibold)
-                    .foregroundColor(context.state.timeRemaining < 60 ? .red : .primary)
+                if let endTime = context.state.endTime, !context.state.isPaused {
+                    Text(endTime, style: .timer)
+                        .font(.caption2)
+                        .fontWeight(.semibold)
+                        .foregroundColor(endTime.timeIntervalSinceNow < 60 ? .red : .primary)
+                } else if let endTime = context.state.endTime {
+                    Text(formatTime(endTime.timeIntervalSinceNow))
+                        .font(.caption2)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.orange)
+                } else {
+                    Text("--:--")
+                        .font(.caption2)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.secondary)
+                }
             } minimal: {
                 // Minimal presentation
                 VStack(spacing: 2) {
@@ -108,11 +135,25 @@ struct CountdownWidget: Widget {
                         .font(.caption2)
                         .foregroundColor(context.state.isPaused ? .orange : .primary)
                     
-                    Text(formatTime(context.state.timeRemaining))
-                        .font(.caption2)
-                        .fontWeight(.bold)
-                        .monospacedDigit()
-                        .foregroundColor(context.state.timeRemaining < 60 ? .red : .primary)
+                    if let endTime = context.state.endTime, !context.state.isPaused {
+                        Text(endTime, style: .timer)
+                            .font(.caption2)
+                            .fontWeight(.bold)
+                            .monospacedDigit()
+                            .foregroundColor(endTime.timeIntervalSinceNow < 60 ? .red : .primary)
+                    } else if let endTime = context.state.endTime {
+                        Text(formatTime(endTime.timeIntervalSinceNow))
+                            .font(.caption2)
+                            .fontWeight(.bold)
+                            .monospacedDigit()
+                            .foregroundColor(.orange)
+                    } else {
+                        Text("--:--")
+                            .font(.caption2)
+                            .fontWeight(.bold)
+                            .monospacedDigit()
+                            .foregroundColor(.secondary)
+                    }
                 }
             }
         }
@@ -123,14 +164,14 @@ struct CountdownWidget: Widget {
         let hours = totalSeconds / 3600
         let minutes = (totalSeconds % 3600) / 60
         let seconds = totalSeconds % 60
-        
+
         if hours > 0 {
             return String(format: "%d:%02d:%02d", hours, minutes, seconds)
         } else {
             return String(format: "%02d:%02d", minutes, seconds)
         }
     }
-    
+
     private func formatTime(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.timeStyle = .short
@@ -140,13 +181,15 @@ struct CountdownWidget: Widget {
 
 struct CountdownLockScreenView: View {
     let eventName: String
-    let timeRemaining: TimeInterval
+    let endTime: Date?
     let totalTime: TimeInterval
     let isPaused: Bool
     let isStale: Bool
     
     private var progress: Double {
-        1.0 - (timeRemaining / totalTime)
+        guard let endTime = endTime else { return 0.0 }
+        let remaining = max(0, endTime.timeIntervalSinceNow)
+        return 1.0 - (remaining / totalTime)
     }
     
     var body: some View {
@@ -166,22 +209,39 @@ struct CountdownLockScreenView: View {
                 Spacer()
                 
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(formatTime(timeRemaining))
-                        .font(.system(size: 24, weight: .bold, design: .monospaced))
-                        .foregroundColor(timeRemaining < 60 ? .red : (isStale ? .secondary : .primary))
-                    
-                    if timeRemaining < 60 && !isPaused {
-                        Text("Almost done!")
-                            .font(.caption)
-                            .foregroundColor(.red)
+                    if let endTime = endTime, !isPaused {
+                        Text(endTime, style: .timer)
+                            .font(.system(size: 24, weight: .bold, design: .monospaced))
+                            .foregroundColor(endTime.timeIntervalSinceNow < 60 ? .red : (isStale ? .secondary : .primary))
+                        
+                        if endTime.timeIntervalSinceNow < 60 {
+                            Text("Almost done!")
+                                .font(.caption)
+                                .foregroundColor(.red)
+                        }
+                    } else if let endTime = endTime {
+                        Text(formatTime(endTime.timeIntervalSinceNow))
+                            .font(.system(size: 24, weight: .bold, design: .monospaced))
+                            .foregroundColor(.orange)
+                    } else {
+                        Text("--:--")
+                            .font(.system(size: 24, weight: .bold, design: .monospaced))
+                            .foregroundColor(.secondary)
                     }
                 }
             }
             
-            ProgressView(value: progress)
-                .progressViewStyle(LinearProgressViewStyle())
-                .tint(timeRemaining < 60 ? .red : (isPaused ? .orange : .primary))
-                .scaleEffect(x: 1, y: 1.5, anchor: .center)
+            if let endTime = endTime {
+                ProgressView(timerInterval: Date()...endTime, countsDown: true)
+                    .progressViewStyle(LinearProgressViewStyle())
+                    .tint(endTime.timeIntervalSinceNow < 60 ? .red : (isPaused ? .orange : .primary))
+                    .scaleEffect(x: 1, y: 1.5, anchor: .center)
+            } else {
+                ProgressView(value: 0.0)
+                    .progressViewStyle(LinearProgressViewStyle())
+                    .tint(.secondary)
+                    .scaleEffect(x: 1, y: 1.5, anchor: .center)
+            }
         }
         .padding()
         .opacity(isStale ? 0.7 : 1.0)

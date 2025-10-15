@@ -6,48 +6,57 @@
 //
 
 import ActivityKit
-import BackgroundTasks
 import Foundation
 import SwiftUI
 import UserNotifications
+import Combine
 
 @MainActor
 class CountdownManager: ObservableObject {
     @Published var activity: Activity<CountdownActivityAttributes>? = nil
-    
+    @Published var currentTimeRemaining: TimeInterval = 0
+
     // Background task properties
-    private var backgroundTask: BGAppRefreshTask?
     private var timer: Timer?
     private var startTime: Date?
     private var totalDuration: TimeInterval = 0
     private var isTimerRunning = false
     private var wasRunningInBackground = false
     private var backgroundStartTime: Date?
-    
-    // Background task identifier
-    static let backgroundTaskIdentifier = "com.liveexample.countdown.update"
-    
-    // Computed properties for UI
-    var currentTimeRemaining: TimeInterval {
-        guard let startTime = startTime else { return totalDuration }
-        let totalElapsed = Date().timeIntervalSince(startTime)
-        return max(0, totalDuration - totalElapsed)
-    }
+    private var cancellables = Set<AnyCancellable>()
+
+    // Timer publisher for UI updates
+    private let timerPublisher = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
     
     var isTimerPaused: Bool {
         return !isTimerRunning && activity != nil
+    }
+
+    init() {
+        setupTimerPublisher()
+    }
+
+    private func setupTimerPublisher() {
+        timerPublisher
+            .sink { [weak self] _ in
+                self?.updateCountdown()
+            }
+            .store(in: &cancellables)
     }
     
     func startActivity(eventName: String, duration: TimeInterval) {
         // Stop any existing timer
         stopTimer()
-        
+
         // Initialize timer properties
         self.totalDuration = duration
         self.isTimerRunning = true
         self.startTime = Date()
         self.wasRunningInBackground = false
         self.backgroundStartTime = nil
+
+        // Initialize the current time remaining
+        self.currentTimeRemaining = duration
         
         let attributes = CountdownActivityAttributes(
             eventName: eventName,
@@ -56,8 +65,8 @@ class CountdownManager: ObservableObject {
         )
         
         let contentState = CountdownActivityAttributes.ContentState(
-            timeRemaining: duration,
-            isPaused: false
+            isPaused: false,
+            endTime: Date().addingTimeInterval(duration)
         )
         
         do {
@@ -70,9 +79,8 @@ class CountdownManager: ObservableObject {
             self.activity = activity
             print("Countdown Live Activity started successfully")
             
-            // Start the timer and background task
+            // Start the timer for UI updates only
             startCountdownTimer()
-            scheduleBackgroundTask()
         } catch {
             print("Error starting countdown activity: \(error)")
         }
@@ -85,8 +93,7 @@ class CountdownManager: ObservableObject {
         stopTimer()
         
         // Update Live Activity with paused state
-        let timeRemaining = currentTimeRemaining
-        updateLiveActivity(timeRemaining: timeRemaining, isPaused: true)
+        updateLiveActivity(isPaused: true)
     }
     
     func resumeActivity() {
@@ -98,16 +105,16 @@ class CountdownManager: ObservableObject {
         startCountdownTimer()
         
         // Update Live Activity with running state
-        let timeRemaining = currentTimeRemaining
-        updateLiveActivity(timeRemaining: timeRemaining, isPaused: false)
+        updateLiveActivity(isPaused: false)
     }
     
-    private func updateLiveActivity(timeRemaining: TimeInterval, isPaused: Bool = false) {
-        guard let activity = activity else { return }
+    private func updateLiveActivity(isPaused: Bool = false) {
+        guard let activity = activity, let startTime = startTime else { return }
         
+        let endTime = isPaused ? nil : startTime.addingTimeInterval(totalDuration)
         let contentState = CountdownActivityAttributes.ContentState(
-            timeRemaining: timeRemaining,
-            isPaused: isPaused
+            isPaused: isPaused,
+            endTime: endTime
         )
         
         Task {
@@ -121,9 +128,15 @@ class CountdownManager: ObservableObject {
     
     func stopActivity() {
         stopTimer()
-        
+
+        // Reset timer state
+        currentTimeRemaining = 0
+        isTimerRunning = false
+        startTime = nil
+        totalDuration = 0
+
         guard let activity = activity else { return }
-        
+
         Task {
             do {
                 try await activity.end(dismissalPolicy: .immediate)
@@ -138,7 +151,6 @@ class CountdownManager: ObservableObject {
     // MARK: - Timer and Background Task Methods
     
     private func startCountdownTimer() {
-        lastActiveTime = Date()
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             self?.updateCountdown()
         }
@@ -147,25 +159,25 @@ class CountdownManager: ObservableObject {
     private func stopTimer() {
         timer?.invalidate()
         timer = nil
-        
-        // Cancel background task
-        backgroundTask?.setTaskCompleted(success: false)
-        backgroundTask = nil
+        // Note: Don't remove cancellables here as the timer publisher should continue
+        // for UI updates when countdown is running
     }
     
     private func updateCountdown() {
         guard isTimerRunning, let startTime = startTime else { return }
-        
-        let timeRemaining = currentTimeRemaining
-        
-        // Update Live Activity
-        updateLiveActivity(timeRemaining: timeRemaining, isPaused: false)
-        
+
+        // Calculate and publish the current time remaining
+        let totalElapsed = Date().timeIntervalSince(startTime)
+        let timeRemaining = max(0, totalDuration - totalElapsed)
+        currentTimeRemaining = timeRemaining
+
         // Stop timer when countdown reaches zero
         if timeRemaining <= 0 {
             isTimerRunning = false
-            stopTimer()
-            
+
+            // Update Live Activity to remove end time when completed
+            updateLiveActivity(isPaused: false)
+
             // Send completion notification
             scheduleCompletionNotification()
         }
@@ -174,25 +186,28 @@ class CountdownManager: ObservableObject {
     // Call this when app becomes active after being in background
     func handleAppBecomesActive() {
         guard wasRunningInBackground else { return }
-        
+
         // Update Live Activity with current calculated time
         if isTimerRunning && activity != nil {
-            let timeRemaining = currentTimeRemaining
-            
-            // Update Live Activity immediately
-            updateLiveActivity(timeRemaining: timeRemaining, isPaused: false)
-            
-            // If countdown finished in background, stop it
-            if timeRemaining <= 0 {
-                isTimerRunning = false
-                stopTimer()
-                scheduleCompletionNotification()
-            } else {
-                // Restart the timer for foreground updates if there's still time
-                startCountdownTimer()
+            // Calculate and update the current time remaining immediately
+            if let startTime = startTime {
+                let totalElapsed = Date().timeIntervalSince(startTime)
+                let timeRemaining = max(0, totalDuration - totalElapsed)
+                currentTimeRemaining = timeRemaining
+
+                // Update Live Activity immediately
+                updateLiveActivity(isPaused: false)
+
+                // If countdown finished in background, stop it
+                if timeRemaining <= 0 {
+                    isTimerRunning = false
+                    stopTimer()
+                    scheduleCompletionNotification()
+                }
+                // Note: The timer publisher will continue updating automatically
             }
         }
-        
+
         wasRunningInBackground = false
         backgroundStartTime = nil
     }
@@ -210,59 +225,7 @@ class CountdownManager: ObservableObject {
         }
     }
     
-    func scheduleBackgroundTask() {
-        // Cancel any existing background task
-        backgroundTask?.setTaskCompleted(success: false)
-        
-        BGTaskScheduler.shared.getPendingTaskRequests { requests in
-            for request in requests {
-                if request.identifier == Self.backgroundTaskIdentifier {
-                    BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: request.identifier)
-                }
-            }
-        }
-        
-        let request = BGAppRefreshTaskRequest(identifier: Self.backgroundTaskIdentifier)
-        
-        // Schedule task to run every 30 seconds to update the countdown
-        request.earliestBeginDate = Date(timeIntervalSinceNow: 30)
-        
-        do {
-            try BGTaskScheduler.shared.submit(request)
-            print("Background task scheduled successfully")
-        } catch {
-            print("Could not schedule background task: \(error)")
-        }
-    }
-    
-    func registerBackgroundTask() {
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.backgroundTaskIdentifier, 
-                                       using: nil) { task in
-            self.handleBackgroundTask(task: task as! BGAppRefreshTask)
-        }
-    }
-    
-    private func handleBackgroundTask(task: BGAppRefreshTask) {
-        self.backgroundTask = task
-        
-        // Schedule the next background task
-        scheduleBackgroundTask()
-        
-        // Set up an expiration handler
-        task.expirationHandler = {
-            task.setTaskCompleted(success: false)
-        }
-        
-        // Update countdown if timer is running
-        if isTimerRunning {
-            updateCountdown()
-        }
-        
-        // Mark task as completed
-        task.setTaskCompleted(success: true)
-    }
-    
-    func scheduleCompletionNotification() {
+  func scheduleCompletionNotification() {
         let content = UNMutableNotificationContent()
         content.title = "Countdown Complete! ⏰"
         content.body = "Your countdown has finished"
