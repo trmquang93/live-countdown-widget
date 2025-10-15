@@ -13,7 +13,7 @@ struct CountdownActivityAttributes: ActivityAttributes, Codable, Hashable {
         var isPaused: Bool
         var endTime: Date?  // Store end time for timer components
     }
-    
+
     let eventName: String
     let totalTime: TimeInterval
     let startTime: Date
