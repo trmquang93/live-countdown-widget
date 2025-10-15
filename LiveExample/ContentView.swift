@@ -9,10 +9,10 @@ import SwiftUI
 import ActivityKit
 
 struct ContentView: View {
-    @StateObject private var countdownManager = CountdownManager()
+    @EnvironmentObject var countdownManager: CountdownManager
     @State private var eventName: String = "Meeting"
     @State private var selectedDuration: TimeInterval = 300 // 5 minutes
-    
+
     @State private var isCountingDown: Bool = false
     
     private let durationOptions: [String: TimeInterval] = [
@@ -108,11 +108,19 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             // Handle app becoming active - calculate elapsed time
             countdownManager.handleAppBecomesActive()
-            
+
             // Update UI state if countdown finished automatically
             if isCountingDown && countdownManager.activity == nil {
                 isCountingDown = false
             }
+        }
+        .onAppear {
+            // Sync UI state with the current activity state
+            syncUIStateWithActivity()
+        }
+        .onChange(of: countdownManager.currentTimeRemaining) { _ in
+            // Update UI state when countdown changes
+            syncUIStateWithActivity()
         }
     }
     
@@ -133,8 +141,20 @@ struct ContentView: View {
         countdownManager.stopActivity()
         isCountingDown = false
     }
+
+    private func syncUIStateWithActivity() {
+        // Update UI state based on whether there's an active activity
+        if countdownManager.activity != nil {
+            isCountingDown = true
+            print("UI synced: Found active activity, setting isCountingDown = true")
+        } else {
+            isCountingDown = false
+            print("UI synced: No active activity, setting isCountingDown = false")
+        }
+    }
 }
 
 #Preview {
     ContentView()
+        .environmentObject(CountdownManager())
 }

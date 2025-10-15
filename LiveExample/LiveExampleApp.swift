@@ -9,16 +9,28 @@ import SwiftUI
 
 @main
 struct LiveExampleApp: App {
-    var countdownManager = CountdownManager()
-    
-    init() {
-        // Request notification permissions
-        countdownManager.requestNotificationPermission()
-    }
-    
+    @StateObject private var countdownManager = CountdownManager()
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(countdownManager)
+        }
+        .onChange(of: scenePhase) { newPhase in
+            switch newPhase {
+            case .active:
+                print("App became active - refreshing activity state")
+                countdownManager.refreshActivityState()
+                countdownManager.handleAppBecomesActive()
+            case .background:
+                print("App going to background")
+                countdownManager.handleAppGoingToBackground()
+            case .inactive:
+                print("App becoming inactive")
+            @unknown default:
+                print("Unknown scene phase: \(newPhase)")
+            }
         }
     }
 }
