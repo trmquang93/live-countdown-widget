@@ -6,6 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		4D99CF472EA02EAE00D3738A /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D99CF462EA02EAE00D3738A /* WidgetKit.framework */; };
+		4D99CF492EA02EAE00D3738A /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D99CF482EA02EAE00D3738A /* SwiftUI.framework */; };
+		4D99CF5A2EA02EAF00D3738A /* CountdownWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4D99CF442EA02EAE00D3738A /* CountdownWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		4D99CF202EA02D0500D3738A /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -21,17 +27,61 @@
 			remoteGlobalIDString = 4D99CF0E2EA02D0400D3738A;
 			remoteInfo = LiveExample;
 		};
+		4D99CF582EA02EAF00D3738A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4D99CF072EA02D0400D3738A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4D99CF432EA02EAE00D3738A;
+			remoteInfo = CountdownWidgetExtension;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4D99CF5F2EA02EAF00D3738A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4D99CF5A2EA02EAF00D3738A /* CountdownWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		4D99CF0F2EA02D0400D3738A /* LiveExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LiveExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D99CF1F2EA02D0500D3738A /* LiveExampleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LiveExampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D99CF292EA02D0500D3738A /* LiveExampleUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LiveExampleUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D99CF442EA02EAE00D3738A /* CountdownWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CountdownWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D99CF462EA02EAE00D3738A /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		4D99CF482EA02EAE00D3738A /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		4D99CF5B2EA02EAF00D3738A /* Exceptions for "CountdownWidget" folder in "CountdownWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 4D99CF432EA02EAE00D3738A /* CountdownWidgetExtension */;
+		};
+		4D99CF622EA0312400D3738A /* Exceptions for "LiveExample" folder in "LiveExample" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 4D99CF0E2EA02D0400D3738A /* LiveExample */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		4D99CF112EA02D0400D3738A /* LiveExample */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				4D99CF622EA0312400D3738A /* Exceptions for "LiveExample" folder in "LiveExample" target */,
+			);
 			path = LiveExample;
 			sourceTree = "<group>";
 		};
@@ -43,6 +93,14 @@
 		4D99CF2C2EA02D0500D3738A /* LiveExampleUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = LiveExampleUITests;
+			sourceTree = "<group>";
+		};
+		4D99CF4A2EA02EAE00D3738A /* CountdownWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				4D99CF5B2EA02EAF00D3738A /* Exceptions for "CountdownWidget" folder in "CountdownWidgetExtension" target */,
+			);
+			path = CountdownWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -69,6 +127,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4D99CF412EA02EAE00D3738A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4D99CF492EA02EAE00D3738A /* SwiftUI.framework in Frameworks */,
+				4D99CF472EA02EAE00D3738A /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -78,6 +145,8 @@
 				4D99CF112EA02D0400D3738A /* LiveExample */,
 				4D99CF222EA02D0500D3738A /* LiveExampleTests */,
 				4D99CF2C2EA02D0500D3738A /* LiveExampleUITests */,
+				4D99CF4A2EA02EAE00D3738A /* CountdownWidget */,
+				4D99CF452EA02EAE00D3738A /* Frameworks */,
 				4D99CF102EA02D0400D3738A /* Products */,
 			);
 			sourceTree = "<group>";
@@ -88,8 +157,18 @@
 				4D99CF0F2EA02D0400D3738A /* LiveExample.app */,
 				4D99CF1F2EA02D0500D3738A /* LiveExampleTests.xctest */,
 				4D99CF292EA02D0500D3738A /* LiveExampleUITests.xctest */,
+				4D99CF442EA02EAE00D3738A /* CountdownWidgetExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		4D99CF452EA02EAE00D3738A /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				4D99CF462EA02EAE00D3738A /* WidgetKit.framework */,
+				4D99CF482EA02EAE00D3738A /* SwiftUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -102,10 +181,12 @@
 				4D99CF0B2EA02D0400D3738A /* Sources */,
 				4D99CF0C2EA02D0400D3738A /* Frameworks */,
 				4D99CF0D2EA02D0400D3738A /* Resources */,
+				4D99CF5F2EA02EAF00D3738A /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				4D99CF592EA02EAF00D3738A /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				4D99CF112EA02D0400D3738A /* LiveExample */,
@@ -163,6 +244,28 @@
 			productReference = 4D99CF292EA02D0500D3738A /* LiveExampleUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		4D99CF432EA02EAE00D3738A /* CountdownWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D99CF5C2EA02EAF00D3738A /* Build configuration list for PBXNativeTarget "CountdownWidgetExtension" */;
+			buildPhases = (
+				4D99CF402EA02EAE00D3738A /* Sources */,
+				4D99CF412EA02EAE00D3738A /* Frameworks */,
+				4D99CF422EA02EAE00D3738A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4D99CF4A2EA02EAE00D3738A /* CountdownWidget */,
+			);
+			name = CountdownWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = CountdownWidgetExtension;
+			productReference = 4D99CF442EA02EAE00D3738A /* CountdownWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -184,6 +287,9 @@
 						CreatedOnToolsVersion = 16.2;
 						TestTargetID = 4D99CF0E2EA02D0400D3738A;
 					};
+					4D99CF432EA02EAE00D3738A = {
+						CreatedOnToolsVersion = 16.2;
+					};
 				};
 			};
 			buildConfigurationList = 4D99CF0A2EA02D0400D3738A /* Build configuration list for PBXProject "LiveExample" */;
@@ -203,6 +309,7 @@
 				4D99CF0E2EA02D0400D3738A /* LiveExample */,
 				4D99CF1E2EA02D0500D3738A /* LiveExampleTests */,
 				4D99CF282EA02D0500D3738A /* LiveExampleUITests */,
+				4D99CF432EA02EAE00D3738A /* CountdownWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -223,6 +330,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		4D99CF272EA02D0500D3738A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D99CF422EA02EAE00D3738A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -253,6 +367,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4D99CF402EA02EAE00D3738A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -265,6 +386,11 @@
 			isa = PBXTargetDependency;
 			target = 4D99CF0E2EA02D0400D3738A /* LiveExample */;
 			targetProxy = 4D99CF2A2EA02D0500D3738A /* PBXContainerItemProxy */;
+		};
+		4D99CF592EA02EAF00D3738A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4D99CF432EA02EAE00D3738A /* CountdownWidgetExtension */;
+			targetProxy = 4D99CF582EA02EAF00D3738A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -393,11 +519,15 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"LiveExample/Preview Content\"";
+				DEVELOPMENT_TEAM = WVYA86B7LC;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LiveExample/Info.plist;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -410,6 +540,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.LiveExample;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -421,11 +552,15 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"LiveExample/Preview Content\"";
+				DEVELOPMENT_TEAM = WVYA86B7LC;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LiveExample/Info.plist;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -438,6 +573,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.LiveExample;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -512,6 +648,62 @@
 			};
 			name = Release;
 		};
+		4D99CF5D2EA02EAF00D3738A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = WVYA86B7LC;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CountdownWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = CountdownWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.LiveExample.CountdownWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		4D99CF5E2EA02EAF00D3738A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = WVYA86B7LC;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CountdownWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = CountdownWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.LiveExample.CountdownWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -547,6 +739,15 @@
 			buildConfigurations = (
 				4D99CF3A2EA02D0500D3738A /* Debug */,
 				4D99CF3B2EA02D0500D3738A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4D99CF5C2EA02EAF00D3738A /* Build configuration list for PBXNativeTarget "CountdownWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D99CF5D2EA02EAF00D3738A /* Debug */,
+				4D99CF5E2EA02EAF00D3738A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
